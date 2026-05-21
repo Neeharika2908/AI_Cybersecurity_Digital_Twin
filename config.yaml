@@ -1,0 +1,90 @@
+# config.yaml — AI Cybersecurity Digital Twin Configuration
+
+# ─────────────────────────────────────────────
+# Dataset Settings
+# ─────────────────────────────────────────────
+dataset:
+  path: "datasets/network_traffic.csv"
+  target_column: "label"
+  test_size: 0.2
+  random_state: 42
+  drop_columns:
+    - "timestamp"
+    - "src_ip"
+    - "dst_ip"
+
+# ─────────────────────────────────────────────
+# Preprocessing Settings
+# ─────────────────────────────────────────────
+preprocessing:
+  scale_method: "standard"       # options: standard, minmax, robust
+  handle_missing: "median"       # options: mean, median, drop
+  encode_categoricals: true
+  balance_classes: true          # uses SMOTE
+  feature_selection:
+    enabled: true
+    method: "importance"         # options: importance, pca, mutual_info
+    n_features: 30
+
+# ─────────────────────────────────────────────
+# Anomaly Detector (Isolation Forest)
+# ─────────────────────────────────────────────
+anomaly_detector:
+  algorithm: "isolation_forest"  # options: isolation_forest, autoencoder, lof
+  contamination: 0.05
+  n_estimators: 200
+  random_state: 42
+  autoencoder:
+    encoding_dim: 16
+    epochs: 50
+    batch_size: 64
+    threshold_percentile: 95
+
+# ─────────────────────────────────────────────
+# Threat Classifier
+# ─────────────────────────────────────────────
+threat_classifier:
+  algorithm: "random_forest"     # options: random_forest, xgboost, lightgbm
+  n_estimators: 300
+  max_depth: 10
+  random_state: 42
+  xgboost:
+    learning_rate: 0.05
+    n_estimators: 500
+    max_depth: 8
+    subsample: 0.8
+
+# ─────────────────────────────────────────────
+# Attack Simulation Settings
+# ─────────────────────────────────────────────
+simulation:
+  network_nodes: 50
+  simulation_duration_seconds: 300
+  attack_scenarios:
+    - port_scan
+    - brute_force
+    - ddos
+    - sql_injection
+    - mitm
+    - ransomware
+    - insider_threat
+  output_path: "results/simulation_report.json"
+  seed: 42
+
+# ─────────────────────────────────────────────
+# Dashboard Settings
+# ─────────────────────────────────────────────
+dashboard:
+  host: "0.0.0.0"
+  port: 8050
+  debug: false
+  update_interval_ms: 2000
+  theme: "dark"
+
+# ─────────────────────────────────────────────
+# Logging
+# ─────────────────────────────────────────────
+logging:
+  level: "INFO"          # options: DEBUG, INFO, WARNING, ERROR
+  log_file: "results/run.log"
+  rotation: "10 MB"
